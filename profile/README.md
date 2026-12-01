@@ -21,6 +21,8 @@ graph TD
     ExponentialFamilyProjection["ExponentialFamilyProjection.jl"]
     ExponentialFamilyManifolds["ExponentialFamilyManifolds.jl"]
     BayesBase["BayesBase.jl"]
+    ExpectationApproximations["ExpectationApproximations.jl"]
+    ClosedFormExpectations["ClosedFormExpectations.jl"]
     MessagePassingRulesBase["MessagePassingRulesBase.jl"]
     StandardMessagePassingRules["StandardMessagePassingRules.jl"]
     NodeRules["Node rule packages<br/>Delta, Autoregressive, GCV, …"]
@@ -52,12 +54,18 @@ graph TD
     NodeRules --> MessagePassingRulesBase
     NodeRules --> MessagePassingRulesApproximations
     NodeRules --> ExponentialFamilyProjection
+    NodeRules --> ExpectationApproximations
+    NodeRules --> ClosedFormExpectations
     MessagePassingRulesTestUtils --> MessagePassingRulesBase
     MessagePassingRulesTemplate --> MessagePassingRulesBase
     MessagePassingRulesBase --> BayesBase
     
     ExponentialFamilyProjection --> ExponentialFamilyManifolds
     ExponentialFamilyProjection --> ExponentialFamily
+    ExponentialFamilyProjection --> ExpectationApproximations
+    ExpectationApproximations --> BayesBase
+    ClosedFormExpectations --> BayesBase
+    ClosedFormExpectations --> ExponentialFamily
     ExponentialFamilyManifolds --> ExponentialFamily
 
     ExponentialFamily --> BayesBase
@@ -77,7 +85,7 @@ graph TD
 ## Key Packages
 
 - **[RxInfer](https://github.com/ReactiveBayes/RxInfer.jl)**
-The central high-level probabilistic programming framework that enables reactive Bayesian inference on factor graphs through reactive message passing. It integrates tools including [probabilistic graphical model definition](https://github.com/ReactiveBayes/GraphPPL.jl) and [reactive message-based Bayesian inference](https://github.com/ReactiveBayes/ReactiveMP.jl), loads the rule packages most models use, and supports compiling inference with [Reactant.jl](https://github.com/EnzymeAD/Reactant.jl) (partially, see the [example](https://examples.rxinfer.com)).
+The central high-level probabilistic programming framework that enables reactive Bayesian inference on factor graphs through reactive message passing. It integrates tools including [probabilistic graphical model definition](https://github.com/ReactiveBayes/GraphPPL.jl) and [reactive message-based Bayesian inference](https://github.com/ReactiveBayes/ReactiveMP.jl), loads the rule packages most models use, runs models with nodes that have no hand-derived rules through `infer(...; fallback = ...)` (universal inference: `LocalLaplace()`, `LaplacePropagation()`, `ExpectationPropagation()` and `NaturalGradientPropagation()`, with a report of what was approximated), and supports compiling inference with [Reactant.jl](https://github.com/EnzymeAD/Reactant.jl) (partially, see the [example](https://examples.rxinfer.com)).
 - **[ReactiveMP](https://github.com/ReactiveBayes/ReactiveMP.jl)**
 An efficient message passing-based Bayesian inference engine that implements the core algorithms for performing high-performance, reactive message passing on factor graphs. It holds no rules of its own: it runs the rules of the rule packages below.
 - **[GraphPPL](https://github.com/ReactiveBayes/GraphPPL.jl)**
@@ -96,6 +104,15 @@ Nodes and their message passing rules are declared with **[MessagePassingRulesBa
 - **[MessagePassingRulesApproximations](https://github.com/ReactiveBayes/MessagePassingRulesApproximations.jl)**: the numerical approximations the rules share, such as the unscented transform, linearization and Gauss–Hermite cubature.
 - **[MessagePassingRulesTestUtils](https://github.com/ReactiveBayes/MessagePassingRulesTestUtils.jl)**: table-driven tests of rules, down to a rule-coverage gate.
 - **[MessagePassingRulesTemplate](https://github.com/ReactiveBayes/MessagePassingRulesTemplate.jl)**: the template a new rule package starts from.
+
+## Expectations and Approximations
+
+Universal inference computes the expectations and Gaussian approximations that have no closed form through a protocol that **[BayesBase](https://github.com/ReactiveBayes/BayesBase.jl)** declares, `expectation(backend, f, q)`, and that these packages implement:
+
+- **[ExpectationApproximations](https://github.com/ReactiveBayes/ExpectationApproximations.jl)**
+Numerical expectations and Gaussian approximations: quadrature, cubature and sampling backends, a default that picks one for each distribution, and the Laplace, moment-matching and variational Gaussian projections, also on constrained domains.
+- **[ClosedFormExpectations](https://github.com/ReactiveBayes/ClosedFormExpectations.jl)**
+Closed-form expectations and their gradients for pairs of functions and distributions, used first wherever one exists.
 
 ## Supporting Packages
 
